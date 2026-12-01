@@ -49,6 +49,7 @@
             this.label10 = new System.Windows.Forms.Label();
             this.lnkWithdraw = new System.Windows.Forms.LinkLabel();
             this.linkLabel2 = new System.Windows.Forms.LinkLabel();
+            this.btnMyHistory = new System.Windows.Forms.Button();
             this.groupBox1.SuspendLayout();
             this.groupBox2.SuspendLayout();
             this.SuspendLayout();
@@ -73,7 +74,6 @@
             this.label2.Size = new System.Drawing.Size(225, 12);
             this.label2.TabIndex = 1;
             this.label2.Text = "회원정보를 확인하고 수정할 수 있습니다";
-            this.label2.Click += new System.EventHandler(this.label2_Click);
             // 
             // label3
             // 
@@ -106,7 +106,6 @@
             this.button2.TabIndex = 6;
             this.button2.Text = "확인";
             this.button2.UseVisualStyleBackColor = true;
-            this.button2.Click += new System.EventHandler(this.button2_Click);
             // 
             // groupBox1
             // 
@@ -204,7 +203,6 @@
             this.lblUserName.Size = new System.Drawing.Size(41, 12);
             this.lblUserName.TabIndex = 10;
             this.lblUserName.Text = "홍길동";
-            this.lblUserName.Click += new System.EventHandler(this.label6_Click);
             // 
             // label5
             // 
@@ -227,7 +225,6 @@
             this.lblUserId.Size = new System.Drawing.Size(42, 12);
             this.lblUserId.TabIndex = 8;
             this.lblUserId.Text = "user01";
-            this.lblUserId.Click += new System.EventHandler(this.label4_Click);
             // 
             // label7
             // 
@@ -253,7 +250,6 @@
             this.groupBox2.Size = new System.Drawing.Size(433, 117);
             this.groupBox2.TabIndex = 12;
             this.groupBox2.TabStop = false;
-            this.groupBox2.Enter += new System.EventHandler(this.groupBox2_Enter);
             // 
             // button3
             // 
@@ -285,7 +281,7 @@
             this.lnkWithdraw.TabIndex = 13;
             this.lnkWithdraw.TabStop = true;
             this.lnkWithdraw.Text = "로그아웃";
-            this.lnkWithdraw.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkLogout_LinkClicked);
+            this.lnkWithdraw.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkWithdraw_LinkClicked);
             // 
             // linkLabel2
             // 
@@ -297,13 +293,23 @@
             this.linkLabel2.TabIndex = 14;
             this.linkLabel2.TabStop = true;
             this.linkLabel2.Text = "탈퇴";
-            this.linkLabel2.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkWithdraw_LinkClicked);
+            // 
+            // btnMyHistory
+            // 
+            this.btnMyHistory.Location = new System.Drawing.Point(56, 427);
+            this.btnMyHistory.Name = "btnMyHistory";
+            this.btnMyHistory.Size = new System.Drawing.Size(99, 23);
+            this.btnMyHistory.TabIndex = 15;
+            this.btnMyHistory.Text = "이용 기록 보기";
+            this.btnMyHistory.UseVisualStyleBackColor = true;
+            this.btnMyHistory.Click += new System.EventHandler(this.btnMyHistory_Click);
             // 
             // MypageForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(560, 497);
+            this.Controls.Add(this.btnMyHistory);
             this.Controls.Add(this.linkLabel2);
             this.Controls.Add(this.lnkWithdraw);
             this.Controls.Add(this.groupBox1);
@@ -313,7 +319,6 @@
             this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "MypageForm";
             this.Text = "마이페이지";
-            this.Load += new System.EventHandler(this.MypageForm_Load);
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
             this.groupBox2.ResumeLayout(false);
@@ -346,5 +351,6 @@
         private System.Windows.Forms.TextBox txtEditName;
         private System.Windows.Forms.LinkLabel lnkWithdraw;
         private System.Windows.Forms.LinkLabel linkLabel2;
+        private System.Windows.Forms.Button btnMyHistory;
     }
 }

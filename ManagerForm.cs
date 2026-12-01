@@ -8,8 +8,11 @@ namespace BOX.App
 {
     public partial class ManagerForm : Form
     {
+        private bool isOldestFirst = false; // false: 최신순(DESC), true: 오래된순(ASC)
+        // DB 연결 및 선택된 로그 ID 관리용 객체
         DBClass dbc = new DBClass();
 
+        // 실시간 CCTV 화면 갱신용 타이머 및 현재 관제 상태 변수
         private Timer liveTimer = new Timer();
         private bool isLiveMode = false;
         private string currentLocker = "101호";
@@ -17,59 +20,126 @@ namespace BOX.App
         private string currentStatus = "NORMAL";
         private string currentDesc = "";
 
+        // ==========================================================
+        // 생성자: 폼 초기화 및 모든 컨트롤 이벤트 연결
+        // ==========================================================
         public ManagerForm()
         {
-            
             InitializeComponent();
 
-            // 창을 X 버튼으로 닫아도 숨겨진 UserForm까지 완전히 종료
+            // 1) 날짜 조회 / 초기화 버튼 이벤트 연결
+            btnDateFilter.Click += (s, e) =>
+            {
+                string bName = cmbBranch.SelectedItem?.ToString() ?? "전체";
+                string lType = cmbLogType.SelectedItem?.ToString() ?? "전체";
+                LoadLogs(lType, bName);
+            };
+
+            btnDateReset.Click += (s, e) =>
+            {
+                if (cmbYear.Items.Count > 0) cmbYear.SelectedIndex = 0;
+                if (cmbMonth.Items.Count > 0) cmbMonth.SelectedIndex = 0;
+                if (cmbDay.Items.Count > 0) cmbDay.SelectedIndex = 0;
+                if (cmbHour.Items.Count > 0) cmbHour.SelectedIndex = 0;
+
+                string bName = cmbBranch.SelectedItem?.ToString() ?? "전체";
+                string lType = cmbLogType.SelectedItem?.ToString() ?? "전체";
+                LoadLogs(lType, bName);
+            };
+
+            // 2) 빠른 분류 버튼 이벤트 연결
+            btnFilterAll.Click += (s, e) => ApplyQuickFilter("전체");
+            btnFilterStore.Click += (s, e) => ApplyQuickFilter("보관");
+            btnFilterRetrieve.Click += (s, e) => ApplyQuickFilter("수령");
+            btnFilterError.Click += (s, e) => ApplyQuickFilter("오류");
+            btnFilterLogin.Click += (s, e) => ApplyQuickFilter("로그인");
+
+            // 3) 통계 보기 버튼 이벤트 연결
+            btnStats.Click -= btnStats_Click;
+            btnStats.Click += btnStats_Click;
+
+            // 4) 창을 X 버튼으로 닫을 때 숨겨진 다른 폼까지 완전히 종료
             this.FormClosed += (s, e) => Application.Exit();
 
-            // ★ 1. 표의 아무 칸이나 눌러도 한 줄 전체가 선택되도록 설정 + 이벤트 강제 연결
+            // 5) ListView 한 줄 전체 선택 활성화 및 행 클릭 이벤트 연결
             lvSystemLogs.FullRowSelect = true;
             lvSystemLogs.SelectedIndexChanged -= lvSystemLogs_SelectedIndexChanged;
             lvSystemLogs.SelectedIndexChanged += lvSystemLogs_SelectedIndexChanged;
 
-            // ★ 2. 날짜칸을 클릭하면 실시간 타이머를 멈춰서 날짜를 자유롭게 바꿀 수 있게 함
+            // 6) CCTV 시간 선택기 클릭 시 실시간 타이머 정지
             dtpCctvTime.Enter += (s, e) => { liveTimer.Stop(); isLiveMode = false; };
             dtpCctvTime.MouseDown += (s, e) => { liveTimer.Stop(); isLiveMode = false; };
 
-            // [시점 이동] 버튼 이벤트 연결
+            // 7) [시점 이동] 버튼 이벤트 연결
             btnTimeMove.Click -= btnTimeMove_Click;
             btnTimeMove.Click += btnTimeMove_Click;
 
-            
-
-            // [시점 이동] 버튼 이벤트가 디자인에서 끊어져 있어도 무조건 작동하도록 연결
-            btnTimeMove.Click -= btnTimeMove_Click;
-            btnTimeMove.Click += btnTimeMove_Click;
-
+            // 8) DB 연결 초기화
             dbc.DB_ObjCreate();
             dbc.DB_Open();
 
+            // 9) CCTV 시간 선택기(DateTimePicker) 포맷 설정
             dtpCctvTime.Format = DateTimePickerFormat.Custom;
             dtpCctvTime.CustomFormat = "yyyy-MM-dd HH:mm:ss";
             dtpCctvTime.ShowUpDown = true;
-
             dtpCctvTime.ValueChanged += dtpCctvTime_ValueChanged;
 
+            // 10) 실시간 CCTV 갱신 타이머 설정 (1초 간격)
             liveTimer.Interval = 1000;
             liveTimer.Tick += LiveTimer_Tick;
         }
 
+        // ==========================================================
+        // 폼 로드 시 초기 데이터 세팅
+        // ==========================================================
         private void ManagerForm_Load(object sender, EventArgs e)
         {
-            LoadBranches();
 
-            if (cmbLogType.Items.Count > 0)
-                cmbLogType.SelectedIndex = 0;
+            LoadBranches();
+            InitDateFilters();
+
+            // 기록 구분 콤보박스 한글로 통일
+            cmbLogType.Items.Clear();
+            cmbLogType.Items.AddRange(new object[] { "전체", "보관", "수령", "오류", "로그인" });
+            cmbLogType.SelectedIndex = 0;
 
             LoadLogs("전체", "전체");
             StartLiveMode();
         }
+        
 
         // ==========================================================
-        // DB에서 지점(Branches) 목록 가져오기
+        // 날짜 필터(년/월/일/시간) 콤보박스 초기값 채우기
+        // ==========================================================
+        private void InitDateFilters()
+        {
+            cmbYear.Items.Clear();
+            cmbYear.Items.Add("전체");
+            for (int y = 2024; y <= DateTime.Now.Year; y++)
+                cmbYear.Items.Add(y.ToString());
+            cmbYear.SelectedIndex = 0;
+
+            cmbMonth.Items.Clear();
+            cmbMonth.Items.Add("전체");
+            for (int m = 1; m <= 12; m++)
+                cmbMonth.Items.Add(m.ToString("D2"));
+            cmbMonth.SelectedIndex = 0;
+
+            cmbDay.Items.Clear();
+            cmbDay.Items.Add("전체");
+            for (int d = 1; d <= 31; d++)
+                cmbDay.Items.Add(d.ToString("D2"));
+            cmbDay.SelectedIndex = 0;
+
+            cmbHour.Items.Clear();
+            cmbHour.Items.Add("전체");
+            for (int h = 0; h <= 23; h++)
+                cmbHour.Items.Add(h.ToString("D2"));
+            cmbHour.SelectedIndex = 0;
+        }
+
+        // ==========================================================
+        // DB에서 지점(Branches) 목록 가져와 콤보박스에 채우기
         // ==========================================================
         private void LoadBranches()
         {
@@ -95,10 +165,11 @@ namespace BOX.App
         }
 
         // ==========================================================
-        // 1. ListView 로그 조회 (3개 테이블 JOIN)
+        // 1. ListView 시스템 로그 조회 (유형 + 지점 + 년/월/일/시간 동적 필터)
         // ==========================================================
         private void LoadLogs(string logType, string branchName)
         {
+
             lvSystemLogs.Items.Clear();
 
             string sql = @"
@@ -106,7 +177,13 @@ namespace BOX.App
                        TO_CHAR(s.created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_str,
                        NVL(s.user_id, '-') AS user_str,
                        NVL(TO_CHAR(s.locker_id), '-') AS locker_str,
-                       s.type,
+                       CASE WHEN UPPER(TRIM(s.type)) IN ('RETRIEVE', 'RETRIEVED', 'PICKUP', '수령') THEN '수령'
+                            WHEN UPPER(TRIM(s.type)) IN ('STORE', 'STORED', 'RESERVE', 'RESERVED', 'DEPOSIT', '보관') THEN '보관'
+                            WHEN UPPER(TRIM(s.type)) IN ('LOGIN', '로그인') THEN '로그인'
+                            WHEN UPPER(TRIM(s.type)) IN ('LOGOUT', '로그아웃') THEN '로그아웃'
+                            WHEN UPPER(TRIM(s.type)) IN ('ERROR', 'ERR', 'BROKEN', '오류') THEN '오류'
+                            WHEN UPPER(TRIM(s.type)) IN ('RESOLVED', '조치완료') THEN '조치완료'
+                            ELSE s.type END AS type_kr,
                        s.description,
                        NVL(b.branch_name, '시스템') AS branch_name
                 FROM SystemLogs s
@@ -114,14 +191,54 @@ namespace BOX.App
                 LEFT JOIN Branches b ON l.branch_id = b.branch_id
                 WHERE 1=1";
 
-            if (logType != "전체" && !string.IsNullOrEmpty(logType))
-                sql += $" AND s.type = '{logType}'";
+            // [필터 1] 기록 유형 (영어/한글 모두 호환)
+            if (logType == "수령")
+                sql += " AND UPPER(TRIM(s.type)) IN ('RETRIEVE', 'RETRIEVED', 'PICKUP', '수령')";
+            else if (logType == "보관")
+                sql += " AND UPPER(TRIM(s.type)) IN ('STORE', 'STORED', 'RESERVE', 'RESERVED', 'DEPOSIT', '보관')";
+            else if (logType == "오류")
+                sql += " AND UPPER(TRIM(s.type)) IN ('ERROR', 'ERR', 'BROKEN', '오류')";
+            else if (logType == "로그인")
+                sql += " AND UPPER(TRIM(s.type)) IN ('LOGIN', '로그인')";
+            else if (logType != "전체" && !string.IsNullOrEmpty(logType))
+                sql += $" AND s.type = '{logType.Replace("'", "''")}'";
 
+            // [필터 1] 기록 유형 (영어/한글 모두 호환)
+            if (logType == "RETRIEVE" || logType == "수령")
+                sql += " AND s.type IN ('RETRIEVE', 'RETRIEVED', '수령')";
+            else if (logType == "STORE" || logType == "보관")
+                sql += " AND s.type IN ('STORE', 'STORED', '보관')";
+            else if (logType == "ERROR" || logType == "오류")
+                sql += " AND s.type IN ('ERROR', '오류')";
+            else if (logType == "LOGIN" || logType == "로그인")
+                sql += " AND s.type IN ('LOGIN', '로그인')";
+            else if (logType != "전체" && !string.IsNullOrEmpty(logType))
+                sql += $" AND s.type = '{logType.Replace("'", "''")}'";
+
+            // [필터 2] 지점명
             if (branchName != "전체" && !string.IsNullOrEmpty(branchName))
-                sql += $" AND b.branch_name = '{branchName}'";
+                sql += $" AND NVL(b.branch_name, '시스템') = '{branchName.Replace("'", "''")}'";
 
-            sql += " ORDER BY s.log_id DESC";
+            // [필터 3] 년도 / 월 / 일 / 시간
+            string selYear = cmbYear.SelectedItem?.ToString() ?? "전체";
+            string selMonth = cmbMonth.SelectedItem?.ToString() ?? "전체";
+            string selDay = cmbDay.SelectedItem?.ToString() ?? "전체";
+            string selHour = cmbHour.SelectedItem?.ToString() ?? "전체";
 
+            if (selYear != "전체")
+                sql += $" AND TO_CHAR(s.created_at, 'YYYY') = '{selYear}'";
+
+            if (selMonth != "전체")
+                sql += $" AND TO_CHAR(s.created_at, 'MM') = '{selMonth}'";
+
+            if (selDay != "전체")
+                sql += $" AND TO_CHAR(s.created_at, 'DD') = '{selDay}'";
+
+            if (selHour != "전체")
+                sql += $" AND TO_CHAR(s.created_at, 'HH24') = '{selHour}'";
+
+            string orderDir = isOldestFirst ? "ASC" : "DESC";
+            sql += $" ORDER BY s.created_at {orderDir}, s.log_id {orderDir}";
             DataTable dt = DBHelper.ExecuteQuery(sql);
 
             foreach (DataRow row in dt.Rows)
@@ -136,12 +253,11 @@ namespace BOX.App
                 else
                     item.SubItems.Add($"[{row["branch_name"]}] {l_str}호");
 
-                string typeStr = row["type"].ToString();
+                string typeStr = row["type_kr"].ToString();
                 item.SubItems.Add(typeStr);
                 item.SubItems.Add(row["description"].ToString());
 
-                // 오류 로그는 리스트에서도 빨간 글씨로 강조
-                if (typeStr == "ERROR")
+                if (typeStr == "오류" || typeStr == "ERROR")
                 {
                     item.ForeColor = Color.Red;
                 }
@@ -151,7 +267,7 @@ namespace BOX.App
         }
 
         // ==========================================================
-        // 2. ListView 행 클릭 시 -> 해당 지점 및 과거 시점(REPLAY) CCTV
+        // 2. ListView 행 클릭 시 -> 해당 시점의 과거 녹화(REPLAY) CCTV 표시
         // ==========================================================
         private void lvSystemLogs_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -190,7 +306,7 @@ namespace BOX.App
         }
 
         // ==========================================================
-        // 3. [시점 이동] 버튼 클릭 시 -> 선택한 시간의 DB 로그 조회 후 CCTV 표시
+        // 3. [시점 이동] 버튼 클릭 시 -> 선택한 시간 ±30분 이내 가장 가까운 로그 조회
         // ==========================================================
         private void btnTimeMove_Click(object sender, EventArgs e)
         {
@@ -201,7 +317,6 @@ namespace BOX.App
 
             try
             {
-                // 선택한 시간 기준 ±30분 이내의 가장 가까운 로그 조회
                 string sql = $@"
                     SELECT * FROM (
                         SELECT NVL(TO_CHAR(s.locker_id), '-') AS locker_str,
@@ -230,13 +345,13 @@ namespace BOX.App
                 {
                     currentBranch = cmbBranch.SelectedItem?.ToString() ?? "전체 지점";
                     currentLocker = "-";
-                    currentStatus = "NORMAL";
+                    currentStatus = "정상";
                     currentDesc = "해당 시점 특이사항 없음";
                 }
             }
             catch
             {
-                currentStatus = "NORMAL";
+                currentStatus = "정상";
                 currentDesc = "해당 시점 녹화 재생";
             }
 
@@ -244,13 +359,14 @@ namespace BOX.App
             DrawCctvScreen(currentLocker, currentStatus, selectedTime, false, currentDesc);
         }
 
+        // CCTV 하단 감시 구역 및 센서 상태 라벨 갱신
         private void UpdateCctvLabels()
         {
             lblCctvLocation.Text = $"감시 구역: {currentBranch} 무인택배 부스";
 
-            if (currentStatus == "ERROR")
+            if (currentStatus == "오류" || currentStatus == "ERROR")
             {
-                lblCctvStatus.Text = $"센서 상태: ⚠ {currentDesc} (ERROR)";
+                lblCctvStatus.Text = $"센서 상태: ⚠ {currentDesc} (오류)";
                 lblCctvStatus.ForeColor = Color.Red;
             }
             else
@@ -299,15 +415,19 @@ namespace BOX.App
             }
         }
 
+        // ==========================================================
+        // GDI+를 이용한 가상 CCTV 화면 렌더링
+        // ==========================================================
         private void DrawCctvScreen(string lockerNo, string logType, string timeStr, bool isLive, string desc = "")
         {
+            bool isError = (logType == "오류" || logType == "ERROR");
+
             Bitmap bmp = new Bitmap(380, 220);
             using (Graphics g = Graphics.FromImage(bmp))
             {
                 g.Clear(Color.FromArgb(28, 33, 43));
 
-                // ERROR 상태일 때 CCTV 화면 전체에 빨간 경고 테두리 표시
-                if (logType == "ERROR")
+                if (isError)
                 {
                     using (Pen errPen = new Pen(Color.Red, 4))
                     {
@@ -318,47 +438,55 @@ namespace BOX.App
                 int startX = 45, startY = 55;
                 string[] lockers = { "101호", "102호", "103호", "104호", "105호" };
 
-                for (int i = 0; i < lockers.Length; i++)
+                using (Font lockerFont = new Font("맑은 고딕", 9, FontStyle.Bold))
+                using (Font warnFont = new Font("맑은 고딕", 8, FontStyle.Bold))
+                using (Font camFont = new Font("Consolas", 10, FontStyle.Bold))
+                using (Font timeFont = new Font("Consolas", 9, FontStyle.Bold))
+                using (Font footerFont = new Font("맑은 고딕", 9, FontStyle.Bold))
                 {
-                    Rectangle rect = new Rectangle(startX + (i * 58), startY, 52, 110);
-                    bool isTarget = (lockers[i] == lockerNo);
-
-                    Brush boxBrush = Brushes.DimGray;
-                    if (isTarget)
+                    for (int i = 0; i < lockers.Length; i++)
                     {
-                        boxBrush = (logType == "ERROR") ? Brushes.Crimson : Brushes.SteelBlue;
+                        Rectangle rect = new Rectangle(startX + (i * 58), startY, 52, 110);
+                        bool isTarget = (lockers[i] == lockerNo);
+
+                        Brush boxBrush = Brushes.DimGray;
+                        if (isTarget)
+                        {
+                            boxBrush = isError ? Brushes.Crimson : Brushes.SteelBlue;
+                        }
+
+                        g.FillRectangle(boxBrush, rect);
+                        g.DrawRectangle(Pens.Silver, rect);
+                        g.DrawString(lockers[i], lockerFont, Brushes.White, rect.X + 6, rect.Y + 40);
+
+                        if (isTarget && isError)
+                        {
+                            g.DrawString("⚠오류", warnFont, Brushes.Yellow, rect.X + 5, rect.Y + 65);
+                        }
                     }
 
-                    g.FillRectangle(boxBrush, rect);
-                    g.DrawRectangle(Pens.Silver, rect);
-                    g.DrawString(lockers[i], new Font("맑은 고딕", 9, FontStyle.Bold), Brushes.White, rect.X + 6, rect.Y + 40);
+                    Brush recBrush = isLive ? Brushes.LimeGreen : Brushes.Red;
+                    string modeText = isLive ? "LIVE" : "REPLAY";
+                    string camText = (lockerNo == "-") ? "CAM-ALL" : $"CAM-{lockerNo.Replace("호", "")}";
 
-                    // 오류 보관함에 경고 문구 추가
-                    if (isTarget && logType == "ERROR")
-                    {
-                        g.DrawString("⚠오류", new Font("맑은 고딕", 8, FontStyle.Bold), Brushes.Yellow, rect.X + 5, rect.Y + 65);
-                    }
+                    g.FillEllipse(recBrush, 12, 12, 12, 12);
+                    g.DrawString($"{camText} ({modeText})", camFont, Brushes.White, 30, 10);
+                    g.DrawString(timeStr, timeFont, Brushes.Yellow, 225, 11);
+
+                    string footerText = isLive
+                        ? "[실시간 관제 중] 이상 없음"
+                        : (isError
+                            ? $"[오류 감지] ⚠ {(string.IsNullOrEmpty(desc) ? "보관함 문 열림 센서 오류" : desc)}"
+                            : (lockerNo == "-" ? $"[과거 기록] {desc}" : $"[과거 기록] {lockerNo} 작업 시점 재생 중"));
+
+                    Brush footerBrush = isError ? Brushes.Yellow : Brushes.LightGreen;
+                    g.DrawString(footerText, footerFont, footerBrush, 15, 185);
                 }
-
-                Brush recBrush = isLive ? Brushes.LimeGreen : Brushes.Red;
-                string modeText = isLive ? "LIVE" : "REPLAY";
-                string camText = (lockerNo == "-") ? "CAM-ALL" : $"CAM-{lockerNo.Replace("호", "")}";
-
-                g.FillEllipse(recBrush, 12, 12, 12, 12);
-                g.DrawString($"{camText} ({modeText})", new Font("Consolas", 10, FontStyle.Bold), Brushes.White, 30, 10);
-                g.DrawString(timeStr, new Font("Consolas", 9, FontStyle.Bold), Brushes.Yellow, 225, 11);
-
-                string footerText = isLive
-                    ? "[실시간 관제 중] 이상 없음"
-                    : (logType == "ERROR"
-                        ? $"[오류 감지] ⚠ {(string.IsNullOrEmpty(desc) ? "보관함 문 열림 센서 오류" : desc)}"
-                        : (lockerNo == "-" ? $"[과거 기록] {desc}" : $"[과거 기록] {lockerNo} 작업 시점 재생 중"));
-
-                Brush footerBrush = (logType == "ERROR") ? Brushes.Yellow : Brushes.LightGreen;
-                g.DrawString(footerText, new Font("맑은 고딕", 9, FontStyle.Bold), footerBrush, 15, 185);
             }
 
+            Image oldImg = picCCTV.Image;
             picCCTV.Image = bmp;
+            oldImg?.Dispose();
         }
 
         private void btnFilterSearch_Click(object sender, EventArgs e)
@@ -369,8 +497,12 @@ namespace BOX.App
             StartLiveMode();
         }
 
+        // ==========================================================
+        // 선택된 로그 기록 삭제
+        // ==========================================================
         private void btnDeleteRecord_Click(object sender, EventArgs e)
         {
+    
             if (lvSystemLogs.SelectedItems.Count == 0)
             {
                 MessageBox.Show("삭제할 기록을 먼저 선택해주세요.", "알림", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -379,19 +511,29 @@ namespace BOX.App
 
             dbc.SelectedLogId = Convert.ToInt32(lvSystemLogs.SelectedItems[0].SubItems[0].Text);
 
-            if (MessageBox.Show($"로그 번호 [{dbc.SelectedLogId}] 기록을 삭제하시겠습니까?", "삭제 확인", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (MessageBox.Show($"로그 번호 [{dbc.SelectedLogId}] 기록을 삭제하시겠습니까?\n(연결된 보관함도 빈 상태로 복구됩니다.)", "삭제 확인", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
-                DBHelper.ExecuteNonQuery("DELETE FROM SystemLogs WHERE log_id = :id", new OracleParameter[] {
-                    new OracleParameter("id", dbc.SelectedLogId)
-                });
+                // 1) 삭제할 로그에 연결된 보관함 번호(locker_id) 확인
+                object lockerObj = DBHelper.ExecuteScalar($"SELECT locker_id FROM SystemLogs WHERE log_id = {dbc.SelectedLogId}");
 
-                MessageBox.Show("기록이 삭제되었습니다.", "완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                // 2) 보관함 번호가 있으면 해당 보관함을 빈 상태('EMPTY')로 복구
+                if (lockerObj != null && lockerObj != DBNull.Value)
+                {
+                    int lockerId = Convert.ToInt32(lockerObj);
+                    DBHelper.ExecuteNonQuery($"UPDATE Lockers SET status = 'EMPTY' WHERE locker_id = {lockerId}");
+                }
+
+                // 3) 로그 기록 삭제
+                DBHelper.ExecuteNonQuery($"DELETE FROM SystemLogs WHERE log_id = {dbc.SelectedLogId}");
+
+                MessageBox.Show("기록 삭제 및 보관함 복구가 완료되었습니다.", "완료", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 string bName = cmbBranch.SelectedItem?.ToString() ?? "전체";
                 string lType = cmbLogType.SelectedItem?.ToString() ?? "전체";
                 LoadLogs(lType, bName);
                 StartLiveMode();
             }
+        
         }
 
         private void btnClose_Click(object sender, EventArgs e)
@@ -399,6 +541,9 @@ namespace BOX.App
             Application.Exit();
         }
 
+        // ==========================================================
+        // 신규 지점 등록 팝업창
+        // ==========================================================
         private void btnAddBranch_Click(object sender, EventArgs e)
         {
             Form popup = new Form()
@@ -470,5 +615,136 @@ namespace BOX.App
 
             popup.ShowDialog(this);
         }
+
+        // ==========================================================
+        // 빠른 분류 버튼 클릭 시 필터 적용 및 콤보박스 동기화
+        // ==========================================================
+        private void ApplyQuickFilter(string logType)
+        {
+            string bName = cmbBranch.SelectedItem?.ToString() ?? "전체";
+            LoadLogs(logType, bName);
+
+            int idx = cmbLogType.Items.IndexOf(logType);
+            if (idx >= 0) cmbLogType.SelectedIndex = idx;
+        }
+
+        // ==========================================================
+        // 통계 보기 팝업 (전체 요약 / 기록 구분별 / 지점별 현황)
+        // ==========================================================
+        private void btnStats_Click(object sender, EventArgs e)
+        {
+            Form statsForm = new Form()
+            {
+                Text = "시스템 이용 및 오류 통계",
+                Width = 520,
+                Height = 520,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                MaximizeBox = false,
+                MinimizeBox = false
+            };
+
+            Label lblSummary = new Label()
+            {
+                Left = 20,
+                Top = 15,
+                Width = 460,
+                Height = 40,
+                Font = new Font("맑은 고딕", 10, FontStyle.Bold)
+            };
+
+            Label lblTypeTitle = new Label() { Left = 20, Top = 65, Text = "■ 기록 구분별 통계", AutoSize = true, Font = new Font("맑은 고딕", 9, FontStyle.Bold) };
+            DataGridView dgvType = new DataGridView()
+            {
+                Left = 20,
+                Top = 88,
+                Width = 465,
+                Height = 140,
+                ReadOnly = true,
+                AllowUserToAddRows = false,
+                RowHeadersVisible = false,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+            };
+
+            Label lblBranchTitle = new Label() { Left = 20, Top = 245, Text = "■ 지점별 로그 및 오류 현황", AutoSize = true, Font = new Font("맑은 고딕", 9, FontStyle.Bold) };
+            DataGridView dgvBranch = new DataGridView()
+            {
+                Left = 20,
+                Top = 268,
+                Width = 465,
+                Height = 155,
+                ReadOnly = true,
+                AllowUserToAddRows = false,
+                RowHeadersVisible = false,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+            };
+
+            Button btnCloseStats = new Button() { Text = "닫기", Left = 405, Top = 435, Width = 80, DialogResult = DialogResult.OK };
+
+            try
+            {
+                // 1) 전체 요약 쿼리
+                DataTable dtSummary = DBHelper.ExecuteQuery(@"
+                    SELECT COUNT(*) AS total_cnt,
+                           SUM(CASE WHEN type IN ('오류', 'ERROR') THEN 1 ELSE 0 END) AS err_cnt
+                    FROM SystemLogs");
+
+                if (dtSummary.Rows.Count > 0)
+                {
+                    string total = dtSummary.Rows[0]["total_cnt"].ToString();
+                    string err = dtSummary.Rows[0]["err_cnt"].ToString();
+                    lblSummary.Text = $"총 시스템 기록: {total}건  |  오류 발생: {err}건";
+                    lblSummary.ForeColor = (err != "0") ? Color.Crimson : Color.RoyalBlue;
+                }
+
+                // 2) 기록 유형별 집계 쿼리 (한글 통일)
+                DataTable dtType = DBHelper.ExecuteQuery(@"
+                    SELECT CASE WHEN type IN ('RETRIEVE', 'RETRIEVED', '수령') THEN '수령'
+                                WHEN type IN ('STORE', 'STORED', '보관') THEN '보관'
+                                WHEN type IN ('ERROR', '오류') THEN '오류'
+                                WHEN type IN ('LOGIN', '로그인') THEN '로그인'
+                                ELSE type END AS 구분,
+                           COUNT(*) AS 건수
+                    FROM SystemLogs
+                    GROUP BY CASE WHEN type IN ('RETRIEVE', 'RETRIEVED', '수령') THEN '수령'
+                                  WHEN type IN ('STORE', 'STORED', '보관') THEN '보관'
+                                  WHEN type IN ('ERROR', '오류') THEN '오류'
+                                  WHEN type IN ('LOGIN', '로그인') THEN '로그인'
+                                  ELSE type END
+                    ORDER BY 건수 DESC");
+                dgvType.DataSource = dtType;
+
+                // 3) 지점별 집계 쿼리
+                DataTable dtBranch = DBHelper.ExecuteQuery(@"
+                    SELECT NVL(b.branch_name, '시스템(공통)') AS 지점명,
+                           COUNT(*) AS 전체기록,
+                           SUM(CASE WHEN s.type IN ('오류', 'ERROR') THEN 1 ELSE 0 END) AS 오류건수
+                    FROM SystemLogs s
+                    LEFT JOIN Lockers l ON s.locker_id = l.locker_id
+                    LEFT JOIN Branches b ON l.branch_id = b.branch_id
+                    GROUP BY NVL(b.branch_name, '시스템(공통)')
+                    ORDER BY 전체기록 DESC");
+                dgvBranch.DataSource = dtBranch;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"통계 조회 중 오류 발생:\n{ex.Message}", "DB 오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+            statsForm.Controls.AddRange(new Control[] { lblSummary, lblTypeTitle, dgvType, lblBranchTitle, dgvBranch, btnCloseStats });
+            statsForm.ShowDialog(this);
+        }
+
+        
+       private void btnOldest_Click(object sender, EventArgs e)
+        {
+            isOldestFirst = !isOldestFirst;
+            btnOldest.Text = isOldestFirst ? "최신순" : "오래된순";
+
+            string bName = cmbBranch.SelectedItem?.ToString() ?? "전체";
+            string lType = cmbLogType.SelectedItem?.ToString() ?? "전체";
+            LoadLogs(lType, bName);
+        }
     }
+    
 }

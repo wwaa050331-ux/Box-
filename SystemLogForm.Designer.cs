@@ -29,46 +29,27 @@
         private void InitializeComponent()
         {
             System.Windows.Forms.GroupBox grpAuth;
+            this.lblAuthStatus = new System.Windows.Forms.Label();
+            this.label1 = new System.Windows.Forms.Label();
+            this.txtAuthCode = new System.Windows.Forms.TextBox();
+            this.btnAuthConfirm = new System.Windows.Forms.Button();
             this.grpLogs = new System.Windows.Forms.GroupBox();
             this.dgvLogs = new System.Windows.Forms.DataGridView();
-            this.btnAuthConfirm = new System.Windows.Forms.Button();
-            this.txtAuthCode = new System.Windows.Forms.TextBox();
-            this.label1 = new System.Windows.Forms.Label();
-            this.lblAuthStatus = new System.Windows.Forms.Label();
             this.grpLockerInfo = new System.Windows.Forms.GroupBox();
-            this.lblBranch = new System.Windows.Forms.Label();
-            this.lblLockerNo = new System.Windows.Forms.Label();
-            this.lblLocation = new System.Windows.Forms.Label();
             this.lblStatus = new System.Windows.Forms.Label();
+            this.lblLocation = new System.Windows.Forms.Label();
+            this.lblLockerNo = new System.Windows.Forms.Label();
+            this.lblBranch = new System.Windows.Forms.Label();
             this.btnOpenDoor = new System.Windows.Forms.Button();
             this.btnComplete = new System.Windows.Forms.Button();
             this.gr = new System.Windows.Forms.GroupBox();
             grpAuth = new System.Windows.Forms.GroupBox();
+            grpAuth.SuspendLayout();
             this.grpLogs.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvLogs)).BeginInit();
-            grpAuth.SuspendLayout();
             this.grpLockerInfo.SuspendLayout();
             this.gr.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // grpLogs
-            // 
-            this.grpLogs.Controls.Add(this.dgvLogs);
-            this.grpLogs.Location = new System.Drawing.Point(419, 27);
-            this.grpLogs.Name = "grpLogs";
-            this.grpLogs.Size = new System.Drawing.Size(335, 397);
-            this.grpLogs.TabIndex = 1;
-            this.grpLogs.TabStop = false;
-            this.grpLogs.Text = "내 택배 이용 내역 및 시스템 로그";
-            // 
-            // dgvLogs
-            // 
-            this.dgvLogs.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvLogs.Location = new System.Drawing.Point(6, 36);
-            this.dgvLogs.Name = "dgvLogs";
-            this.dgvLogs.RowTemplate.Height = 23;
-            this.dgvLogs.Size = new System.Drawing.Size(323, 329);
-            this.dgvLogs.TabIndex = 0;
             // 
             // grpAuth
             // 
@@ -84,22 +65,14 @@
             grpAuth.TabStop = false;
             grpAuth.Text = "1. 본인인증";
             // 
-            // btnAuthConfirm
+            // lblAuthStatus
             // 
-            this.btnAuthConfirm.Location = new System.Drawing.Point(199, 52);
-            this.btnAuthConfirm.Name = "btnAuthConfirm";
-            this.btnAuthConfirm.Size = new System.Drawing.Size(106, 34);
-            this.btnAuthConfirm.TabIndex = 0;
-            this.btnAuthConfirm.Text = "인증";
-            this.btnAuthConfirm.UseVisualStyleBackColor = true;
-            this.btnAuthConfirm.Click += new System.EventHandler(this.btnAuthConfirm_Click);
-            // 
-            // txtAuthCode
-            // 
-            this.txtAuthCode.Location = new System.Drawing.Point(45, 60);
-            this.txtAuthCode.Name = "txtAuthCode";
-            this.txtAuthCode.Size = new System.Drawing.Size(137, 21);
-            this.txtAuthCode.TabIndex = 0;
+            this.lblAuthStatus.AutoSize = true;
+            this.lblAuthStatus.Location = new System.Drawing.Point(43, 93);
+            this.lblAuthStatus.Name = "lblAuthStatus";
+            this.lblAuthStatus.Size = new System.Drawing.Size(38, 12);
+            this.lblAuthStatus.TabIndex = 2;
+            this.lblAuthStatus.Text = "label6";
             // 
             // label1
             // 
@@ -110,14 +83,41 @@
             this.label1.TabIndex = 1;
             this.label1.Text = "인증번호 입력";
             // 
-            // lblAuthStatus
+            // txtAuthCode
             // 
-            this.lblAuthStatus.AutoSize = true;
-            this.lblAuthStatus.Location = new System.Drawing.Point(43, 93);
-            this.lblAuthStatus.Name = "lblAuthStatus";
-            this.lblAuthStatus.Size = new System.Drawing.Size(38, 12);
-            this.lblAuthStatus.TabIndex = 2;
-            this.lblAuthStatus.Text = "label6";
+            this.txtAuthCode.Location = new System.Drawing.Point(45, 60);
+            this.txtAuthCode.Name = "txtAuthCode";
+            this.txtAuthCode.Size = new System.Drawing.Size(137, 21);
+            this.txtAuthCode.TabIndex = 0;
+            // 
+            // btnAuthConfirm
+            // 
+            this.btnAuthConfirm.Location = new System.Drawing.Point(199, 52);
+            this.btnAuthConfirm.Name = "btnAuthConfirm";
+            this.btnAuthConfirm.Size = new System.Drawing.Size(106, 34);
+            this.btnAuthConfirm.TabIndex = 0;
+            this.btnAuthConfirm.Text = "인증";
+            this.btnAuthConfirm.UseVisualStyleBackColor = true;
+            this.btnAuthConfirm.Click += new System.EventHandler(this.btnAuthConfirm_Click);
+            // 
+            // grpLogs
+            // 
+            this.grpLogs.Controls.Add(this.dgvLogs);
+            this.grpLogs.Location = new System.Drawing.Point(419, 27);
+            this.grpLogs.Name = "grpLogs";
+            this.grpLogs.Size = new System.Drawing.Size(446, 397);
+            this.grpLogs.TabIndex = 1;
+            this.grpLogs.TabStop = false;
+            this.grpLogs.Text = "내 택배 이용 내역 및 시스템 로그";
+            // 
+            // dgvLogs
+            // 
+            this.dgvLogs.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvLogs.Location = new System.Drawing.Point(6, 36);
+            this.dgvLogs.Name = "dgvLogs";
+            this.dgvLogs.RowTemplate.Height = 23;
+            this.dgvLogs.Size = new System.Drawing.Size(434, 329);
+            this.dgvLogs.TabIndex = 0;
             // 
             // grpLockerInfo
             // 
@@ -132,23 +132,14 @@
             this.grpLockerInfo.TabStop = false;
             this.grpLockerInfo.Text = "2. 보관함 상세위치";
             // 
-            // lblBranch
+            // lblStatus
             // 
-            this.lblBranch.AutoSize = true;
-            this.lblBranch.Location = new System.Drawing.Point(30, 40);
-            this.lblBranch.Name = "lblBranch";
-            this.lblBranch.Size = new System.Drawing.Size(38, 12);
-            this.lblBranch.TabIndex = 2;
-            this.lblBranch.Text = "label2";
-            // 
-            // lblLockerNo
-            // 
-            this.lblLockerNo.AutoSize = true;
-            this.lblLockerNo.Location = new System.Drawing.Point(30, 72);
-            this.lblLockerNo.Name = "lblLockerNo";
-            this.lblLockerNo.Size = new System.Drawing.Size(38, 12);
-            this.lblLockerNo.TabIndex = 3;
-            this.lblLockerNo.Text = "label3";
+            this.lblStatus.AutoSize = true;
+            this.lblStatus.Location = new System.Drawing.Point(30, 134);
+            this.lblStatus.Name = "lblStatus";
+            this.lblStatus.Size = new System.Drawing.Size(38, 12);
+            this.lblStatus.TabIndex = 5;
+            this.lblStatus.Text = "label5";
             // 
             // lblLocation
             // 
@@ -159,14 +150,23 @@
             this.lblLocation.TabIndex = 4;
             this.lblLocation.Text = "label4";
             // 
-            // lblStatus
+            // lblLockerNo
             // 
-            this.lblStatus.AutoSize = true;
-            this.lblStatus.Location = new System.Drawing.Point(30, 134);
-            this.lblStatus.Name = "lblStatus";
-            this.lblStatus.Size = new System.Drawing.Size(38, 12);
-            this.lblStatus.TabIndex = 5;
-            this.lblStatus.Text = "label5";
+            this.lblLockerNo.AutoSize = true;
+            this.lblLockerNo.Location = new System.Drawing.Point(30, 72);
+            this.lblLockerNo.Name = "lblLockerNo";
+            this.lblLockerNo.Size = new System.Drawing.Size(38, 12);
+            this.lblLockerNo.TabIndex = 3;
+            this.lblLockerNo.Text = "label3";
+            // 
+            // lblBranch
+            // 
+            this.lblBranch.AutoSize = true;
+            this.lblBranch.Location = new System.Drawing.Point(30, 40);
+            this.lblBranch.Name = "lblBranch";
+            this.lblBranch.Size = new System.Drawing.Size(38, 12);
+            this.lblBranch.TabIndex = 2;
+            this.lblBranch.Text = "label2";
             // 
             // btnOpenDoor
             // 
@@ -205,15 +205,15 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(784, 461);
+            this.ClientSize = new System.Drawing.Size(902, 461);
             this.Controls.Add(this.grpLogs);
             this.Controls.Add(this.gr);
             this.Name = "SystemLogForm";
             this.Text = "택배 수령 및 내역";
-            this.grpLogs.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.dgvLogs)).EndInit();
             grpAuth.ResumeLayout(false);
             grpAuth.PerformLayout();
+            this.grpLogs.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvLogs)).EndInit();
             this.grpLockerInfo.ResumeLayout(false);
             this.grpLockerInfo.PerformLayout();
             this.gr.ResumeLayout(false);

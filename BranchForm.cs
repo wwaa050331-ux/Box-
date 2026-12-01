@@ -5,7 +5,6 @@ using Oracle.DataAccess.Client;
 
 namespace BOX.App
 {
-
     public partial class BranchForm : Form
     {
         private readonly string currentUserId;
@@ -16,15 +15,21 @@ namespace BOX.App
         {
         }
 
-
-
         public BranchForm(string userId)
         {
             currentUserId = userId;
             InitializeComponent();
+
+            // 다른 창(보관 신청/수령)을 닫고 이 창으로 돌아올 때마다 잔여 수 자동 갱신
+            this.Activated += (s, e) =>
+            {
+                if (dgvBranches.DataSource != null)
+                    RefreshCurrentView();
+            };
         }
+
         // ==========================================
-        // 1. 폼 로드 시 실행 (처음엔 목록 비워두기)
+        // 1. 폼 로드 시 실행
         // ==========================================
         private void BranchForm_Load(object sender, EventArgs e)
         {
@@ -33,21 +38,18 @@ namespace BOX.App
             dgvBranches.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvBranches.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
 
-            // 콤보박스 기본값 설정 ("전체"가 첫 번째로 선택되게)
-            if (comboSearch.Items.Count > 0) comboSearch.SelectedIndex = 0;
+            if (comboSearch.Items.Count > 1) comboSearch.SelectedIndex = 1; // "전체" 선택
 
-            dgvBranches.DataSource = null;
-            ClearDetailLabels();
+            RefreshCurrentView(); // 창 열리자마자 DB 최신 잔여 수 조회
         }
 
         // ==========================================
-        // 2. DB에서 지점 목록 불러오기 (검색어 + 콤보박스 지역 필터)
+        // 2. DB에서 지점 목록 불러오기 (검색어 + 지역 필터)
         // ==========================================
         private void LoadBranchData(string regionFilter, string keyword)
         {
             try
             {
-                // 기본 SQL 쿼리
                 string sql = @"
                     SELECT 
                         b.branch_id AS ""지점번호"",
@@ -66,7 +68,6 @@ namespace BOX.App
                     ) l ON b.branch_id = l.branch_id
                     WHERE b.branch_name LIKE '%' || :keyword || '%'";
 
-                // 만약 콤보박스에서 "전체"가 아니라 특정 지역(예: 경기도)을 골랐다면 주소 조건 추가
                 if (regionFilter != "전체" && !string.IsNullOrEmpty(regionFilter))
                 {
                     sql += " AND b.address LIKE '%' || :region || '%'";
@@ -74,7 +75,6 @@ namespace BOX.App
 
                 sql += " ORDER BY b.branch_name";
 
-                // 파라미터 세팅
                 OracleParameter[] parameters;
                 if (regionFilter != "전체" && !string.IsNullOrEmpty(regionFilter))
                 {
@@ -91,7 +91,11 @@ namespace BOX.App
                 }
 
                 DataTable dt = DBHelper.ExecuteQuery(sql, parameters);
+
+                // 기존 바인딩을 완전히 비운 뒤 새로 연결
+                dgvBranches.DataSource = null;
                 dgvBranches.DataSource = dt;
+                dgvBranches.Refresh();
 
                 if (dgvBranches.Columns.Contains("지점번호")) dgvBranches.Columns["지점번호"].Visible = false;
                 if (dgvBranches.Columns.Contains("연락처")) dgvBranches.Columns["연락처"].Visible = false;
@@ -104,6 +108,44 @@ namespace BOX.App
             }
         }
 
+        private void RefreshCurrentView()
+        {
+            int prevBranchId = selectedBranchId;
+            string region = comboSearch.SelectedItem != null ? comboSearch.SelectedItem.ToString() : "전체";
+            string keyword = txtSearch.Text.Trim();
+
+            LoadBranchData(region, keyword);
+
+            bool updated = false;
+            if (prevBranchId > 0)
+            {
+                foreach (DataGridViewRow row in dgvBranches.Rows)
+                {
+                    if (row.Cells["지점번호"].Value != null &&
+                        Convert.ToInt32(row.Cells["지점번호"].Value) == prevBranchId)
+                    {
+                        row.Selected = true;
+                        UpdateDetailLabels(row);
+                        updated = true;
+                        break;
+                    }
+                }
+            }
+
+            // 이전에 선택된 지점이 없으면 첫 번째 행 기준으로 하단 숫자 갱신
+            if (!updated && dgvBranches.Rows.Count > 0)
+            {
+                dgvBranches.Rows[0].Selected = true;
+                UpdateDetailLabels(dgvBranches.Rows[0]);
+            }
+        }
+
+      
+        // ==========================================
+        // 현재 목록 및 선택된 지점의 잔여 수 즉시 새로고침
+        // ==========================================
+   
+
         // ==========================================
         // 3. 버튼 및 검색 이벤트
         // ==========================================
@@ -112,7 +154,6 @@ namespace BOX.App
             string region = comboSearch.SelectedItem != null ? comboSearch.SelectedItem.ToString() : "전체";
             string keyword = txtSearch.Text.Trim();
 
-            // 콤보박스가 "전체"이고 검색어도 없다면 전체 조회 또는 안내
             LoadBranchData(region, keyword);
             ClearDetailLabels();
         }
@@ -128,10 +169,10 @@ namespace BOX.App
 
         private void btnRefresh_Click(object sender, EventArgs e)
         {
-            txtSearch.Clear();
-            if (comboSearch.Items.Count > 0) comboSearch.SelectedIndex = 0;
-            dgvBranches.DataSource = null;
-            ClearDetailLabels();
+        
+            // 화면을 비우지 않고 DB에서 현재 잔여/사용중 개수를 즉시 다시 조회
+            RefreshCurrentView();
+        
         }
 
         // ==========================================
@@ -140,9 +181,11 @@ namespace BOX.App
         private void dgvBranches_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
+            UpdateDetailLabels(dgvBranches.Rows[e.RowIndex]);
+        }
 
-            DataGridViewRow row = dgvBranches.Rows[e.RowIndex];
-
+        private void UpdateDetailLabels(DataGridViewRow row)
+        {
             selectedBranchId = Convert.ToInt32(row.Cells["지점번호"].Value);
             selectedBranchName = Convert.ToString(row.Cells["지점명"].Value);
 
@@ -200,13 +243,11 @@ namespace BOX.App
 
         private void comboSearch_SelectedIndexChanged(object sender, EventArgs e)
         {
-            // 콤보박스에 선택된 값이 없으면 무시
             if (comboSearch.SelectedItem == null) return;
 
             string region = comboSearch.SelectedItem.ToString();
-            string keyword = txtSearch.Text.Trim(); // 텍스트박스에 적힌 검색어 (없으면 빈 문자열)
+            string keyword = txtSearch.Text.Trim();
 
-            // 콤보박스를 바꾸는 순간 바로 데이터 조회!
             LoadBranchData(region, keyword);
             ClearDetailLabels();
         }
@@ -225,24 +266,20 @@ namespace BOX.App
                 parcelForm.ShowDialog(this);
                 Show();
             }
+
+            RefreshCurrentView();
         }
-
-
-
 
         private void button2_Click(object sender, EventArgs e)
         {
-
             if (selectedBranchId == 0 || string.IsNullOrWhiteSpace(selectedBranchName))
             {
                 MessageBox.Show("먼저 신청할 지점을 목록에서 선택해주세요.", "지점 선택", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            // Form1(MDI) 안에서 실행 중이라면, ParcelForm도 Form1 안에서 열기
             if (this.MdiParent != null)
             {
-                // 혹시 기존에 열려있던 ParcelForm이 있다면 닫고 새로 열기 (새 지점 반영)
                 foreach (Form openForm in this.MdiParent.MdiChildren)
                 {
                     if (openForm is ParcelForm)
@@ -254,17 +291,20 @@ namespace BOX.App
 
                 ParcelForm parcelForm = new ParcelForm(currentUserId, selectedBranchId, selectedBranchName);
                 parcelForm.MdiParent = this.MdiParent;
+                // ParcelForm이 닫히는 순간 잔여 보관함 수 자동 새로고침
+                parcelForm.FormClosed += (s, ev) => RefreshCurrentView();
                 parcelForm.Show();
             }
             else
             {
-                // 단독 실행 시 기존 방식 유지
                 using (ParcelForm parcelForm = new ParcelForm(currentUserId, selectedBranchId, selectedBranchName))
                 {
                     Hide();
                     parcelForm.ShowDialog(this);
                     Show();
                 }
+
+                RefreshCurrentView();
             }
         }
     }

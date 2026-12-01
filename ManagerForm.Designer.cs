@@ -29,6 +29,24 @@
         private void InitializeComponent()
         {
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.groupBox4 = new System.Windows.Forms.GroupBox();
+            this.cmbMonth = new System.Windows.Forms.ComboBox();
+            this.btnDateReset = new System.Windows.Forms.Button();
+            this.la = new System.Windows.Forms.Label();
+            this.btnDateFilter = new System.Windows.Forms.Button();
+            this.label4 = new System.Windows.Forms.Label();
+            this.label6 = new System.Windows.Forms.Label();
+            this.cmbYear = new System.Windows.Forms.ComboBox();
+            this.cmbHour = new System.Windows.Forms.ComboBox();
+            this.cmbDay = new System.Windows.Forms.ComboBox();
+            this.label5 = new System.Windows.Forms.Label();
+            this.groupBox3 = new System.Windows.Forms.GroupBox();
+            this.btnResolveError_Click = new System.Windows.Forms.Button();
+            this.btnFilterRetrieve = new System.Windows.Forms.Button();
+            this.btnFilterLogin = new System.Windows.Forms.Button();
+            this.btnFilterStore = new System.Windows.Forms.Button();
+            this.btnFilterAll = new System.Windows.Forms.Button();
+            this.btnFilterError = new System.Windows.Forms.Button();
             this.cmbBranch = new System.Windows.Forms.ComboBox();
             this.label3 = new System.Windows.Forms.Label();
             this.btnFilterSearch = new System.Windows.Forms.Button();
@@ -52,13 +70,19 @@
             this.lblCctvStatus = new System.Windows.Forms.Label();
             this.lblCctvLocation = new System.Windows.Forms.Label();
             this.btnAddBranch = new System.Windows.Forms.Button();
+            this.btnStats = new System.Windows.Forms.Button();
+            this.btnOldest = new System.Windows.Forms.Button();
             this.groupBox1.SuspendLayout();
+            this.groupBox4.SuspendLayout();
+            this.groupBox3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picCCTV)).BeginInit();
             this.groupBox2.SuspendLayout();
             this.SuspendLayout();
             // 
             // groupBox1
             // 
+            this.groupBox1.Controls.Add(this.groupBox4);
+            this.groupBox1.Controls.Add(this.groupBox3);
             this.groupBox1.Controls.Add(this.cmbBranch);
             this.groupBox1.Controls.Add(this.label3);
             this.groupBox1.Controls.Add(this.btnFilterSearch);
@@ -67,10 +91,191 @@
             this.groupBox1.Controls.Add(this.label1);
             this.groupBox1.Location = new System.Drawing.Point(12, 23);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(442, 397);
+            this.groupBox1.Size = new System.Drawing.Size(457, 601);
             this.groupBox1.TabIndex = 0;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "로그 및 시스템 기록";
+            // 
+            // groupBox4
+            // 
+            this.groupBox4.Controls.Add(this.btnOldest);
+            this.groupBox4.Controls.Add(this.cmbMonth);
+            this.groupBox4.Controls.Add(this.btnDateReset);
+            this.groupBox4.Controls.Add(this.la);
+            this.groupBox4.Controls.Add(this.btnDateFilter);
+            this.groupBox4.Controls.Add(this.label4);
+            this.groupBox4.Controls.Add(this.label6);
+            this.groupBox4.Controls.Add(this.cmbYear);
+            this.groupBox4.Controls.Add(this.cmbHour);
+            this.groupBox4.Controls.Add(this.cmbDay);
+            this.groupBox4.Controls.Add(this.label5);
+            this.groupBox4.Location = new System.Drawing.Point(20, 28);
+            this.groupBox4.Name = "groupBox4";
+            this.groupBox4.Size = new System.Drawing.Size(414, 86);
+            this.groupBox4.TabIndex = 30;
+            this.groupBox4.TabStop = false;
+            this.groupBox4.Text = "날짜 구분";
+            // 
+            // cmbMonth
+            // 
+            this.cmbMonth.FormattingEnabled = true;
+            this.cmbMonth.Location = new System.Drawing.Point(156, 19);
+            this.cmbMonth.Name = "cmbMonth";
+            this.cmbMonth.Size = new System.Drawing.Size(50, 20);
+            this.cmbMonth.TabIndex = 20;
+            // 
+            // btnDateReset
+            // 
+            this.btnDateReset.Location = new System.Drawing.Point(323, 57);
+            this.btnDateReset.Name = "btnDateReset";
+            this.btnDateReset.Size = new System.Drawing.Size(81, 23);
+            this.btnDateReset.TabIndex = 29;
+            this.btnDateReset.Text = "날짜 초기화";
+            this.btnDateReset.UseVisualStyleBackColor = true;
+            // 
+            // la
+            // 
+            this.la.AutoSize = true;
+            this.la.Location = new System.Drawing.Point(102, 22);
+            this.la.Name = "la";
+            this.la.Size = new System.Drawing.Size(48, 12);
+            this.la.TabIndex = 21;
+            this.la.Text = "Month :";
+            // 
+            // btnDateFilter
+            // 
+            this.btnDateFilter.BackColor = System.Drawing.SystemColors.ActiveCaption;
+            this.btnDateFilter.Font = new System.Drawing.Font("굴림", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(129)));
+            this.btnDateFilter.ForeColor = System.Drawing.SystemColors.ButtonHighlight;
+            this.btnDateFilter.Location = new System.Drawing.Point(9, 57);
+            this.btnDateFilter.Name = "btnDateFilter";
+            this.btnDateFilter.Size = new System.Drawing.Size(87, 23);
+            this.btnDateFilter.TabIndex = 28;
+            this.btnDateFilter.Text = "날짜 조회";
+            this.btnDateFilter.UseVisualStyleBackColor = false;
+            // 
+            // label4
+            // 
+            this.label4.AutoSize = true;
+            this.label4.Location = new System.Drawing.Point(5, 22);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(39, 12);
+            this.label4.TabIndex = 22;
+            this.label4.Text = "Year :";
+            // 
+            // label6
+            // 
+            this.label6.AutoSize = true;
+            this.label6.Location = new System.Drawing.Point(306, 22);
+            this.label6.Name = "label6";
+            this.label6.Size = new System.Drawing.Size(42, 12);
+            this.label6.TabIndex = 27;
+            this.label6.Text = "Time :";
+            // 
+            // cmbYear
+            // 
+            this.cmbYear.FormattingEnabled = true;
+            this.cmbYear.Location = new System.Drawing.Point(46, 19);
+            this.cmbYear.Name = "cmbYear";
+            this.cmbYear.Size = new System.Drawing.Size(50, 20);
+            this.cmbYear.TabIndex = 23;
+            // 
+            // cmbHour
+            // 
+            this.cmbHour.FormattingEnabled = true;
+            this.cmbHour.Location = new System.Drawing.Point(354, 19);
+            this.cmbHour.Name = "cmbHour";
+            this.cmbHour.Size = new System.Drawing.Size(50, 20);
+            this.cmbHour.TabIndex = 26;
+            // 
+            // cmbDay
+            // 
+            this.cmbDay.FormattingEnabled = true;
+            this.cmbDay.Location = new System.Drawing.Point(250, 19);
+            this.cmbDay.Name = "cmbDay";
+            this.cmbDay.Size = new System.Drawing.Size(50, 20);
+            this.cmbDay.TabIndex = 24;
+            // 
+            // label5
+            // 
+            this.label5.AutoSize = true;
+            this.label5.Location = new System.Drawing.Point(212, 22);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(35, 12);
+            this.label5.TabIndex = 25;
+            this.label5.Text = "Day :";
+            // 
+            // groupBox3
+            // 
+            this.groupBox3.Controls.Add(this.btnResolveError_Click);
+            this.groupBox3.Controls.Add(this.btnFilterRetrieve);
+            this.groupBox3.Controls.Add(this.btnFilterLogin);
+            this.groupBox3.Controls.Add(this.btnFilterStore);
+            this.groupBox3.Controls.Add(this.btnFilterAll);
+            this.groupBox3.Controls.Add(this.btnFilterError);
+            this.groupBox3.Location = new System.Drawing.Point(20, 495);
+            this.groupBox3.Name = "groupBox3";
+            this.groupBox3.Size = new System.Drawing.Size(404, 86);
+            this.groupBox3.TabIndex = 18;
+            this.groupBox3.TabStop = false;
+            this.groupBox3.Text = "빠른 구분 버튼";
+            // 
+            // btnResolveError_Click
+            // 
+            this.btnResolveError_Click.BackColor = System.Drawing.Color.Red;
+            this.btnResolveError_Click.Font = new System.Drawing.Font("굴림", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(129)));
+            this.btnResolveError_Click.ForeColor = System.Drawing.SystemColors.ButtonFace;
+            this.btnResolveError_Click.Location = new System.Drawing.Point(305, 46);
+            this.btnResolveError_Click.Name = "btnResolveError_Click";
+            this.btnResolveError_Click.Size = new System.Drawing.Size(93, 23);
+            this.btnResolveError_Click.TabIndex = 19;
+            this.btnResolveError_Click.Text = "오류 조치하기";
+            this.btnResolveError_Click.UseVisualStyleBackColor = false;
+            // 
+            // btnFilterRetrieve
+            // 
+            this.btnFilterRetrieve.Location = new System.Drawing.Point(161, 20);
+            this.btnFilterRetrieve.Name = "btnFilterRetrieve";
+            this.btnFilterRetrieve.Size = new System.Drawing.Size(75, 20);
+            this.btnFilterRetrieve.TabIndex = 14;
+            this.btnFilterRetrieve.Text = "수령";
+            this.btnFilterRetrieve.UseVisualStyleBackColor = true;
+            // 
+            // btnFilterLogin
+            // 
+            this.btnFilterLogin.Location = new System.Drawing.Point(305, 20);
+            this.btnFilterLogin.Name = "btnFilterLogin";
+            this.btnFilterLogin.Size = new System.Drawing.Size(75, 20);
+            this.btnFilterLogin.TabIndex = 16;
+            this.btnFilterLogin.Text = "로그인";
+            this.btnFilterLogin.UseVisualStyleBackColor = true;
+            // 
+            // btnFilterStore
+            // 
+            this.btnFilterStore.Location = new System.Drawing.Point(8, 46);
+            this.btnFilterStore.Name = "btnFilterStore";
+            this.btnFilterStore.Size = new System.Drawing.Size(75, 20);
+            this.btnFilterStore.TabIndex = 17;
+            this.btnFilterStore.Text = "보관";
+            this.btnFilterStore.UseVisualStyleBackColor = true;
+            // 
+            // btnFilterAll
+            // 
+            this.btnFilterAll.Location = new System.Drawing.Point(8, 20);
+            this.btnFilterAll.Name = "btnFilterAll";
+            this.btnFilterAll.Size = new System.Drawing.Size(75, 20);
+            this.btnFilterAll.TabIndex = 13;
+            this.btnFilterAll.Text = "전체";
+            this.btnFilterAll.UseVisualStyleBackColor = true;
+            // 
+            // btnFilterError
+            // 
+            this.btnFilterError.Location = new System.Drawing.Point(161, 46);
+            this.btnFilterError.Name = "btnFilterError";
+            this.btnFilterError.Size = new System.Drawing.Size(75, 20);
+            this.btnFilterError.TabIndex = 15;
+            this.btnFilterError.Text = "오류";
+            this.btnFilterError.UseVisualStyleBackColor = true;
             // 
             // cmbBranch
             // 
@@ -82,7 +287,7 @@
             "RETRIEVE",
             "ERROR",
             "LOGIN"});
-            this.cmbBranch.Location = new System.Drawing.Point(69, 25);
+            this.cmbBranch.Location = new System.Drawing.Point(96, 123);
             this.cmbBranch.Name = "cmbBranch";
             this.cmbBranch.Size = new System.Drawing.Size(159, 20);
             this.cmbBranch.TabIndex = 12;
@@ -91,7 +296,7 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(6, 28);
+            this.label3.Location = new System.Drawing.Point(25, 126);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(57, 12);
             this.label3.TabIndex = 5;
@@ -99,7 +304,7 @@
             // 
             // btnFilterSearch
             // 
-            this.btnFilterSearch.Location = new System.Drawing.Point(284, 54);
+            this.btnFilterSearch.Location = new System.Drawing.Point(349, 151);
             this.btnFilterSearch.Name = "btnFilterSearch";
             this.btnFilterSearch.Size = new System.Drawing.Size(75, 23);
             this.btnFilterSearch.TabIndex = 1;
@@ -117,7 +322,7 @@
             "RETRIEVE",
             "ERROR",
             "LOGIN"});
-            this.cmbLogType.Location = new System.Drawing.Point(68, 55);
+            this.cmbLogType.Location = new System.Drawing.Point(96, 154);
             this.cmbLogType.Name = "cmbLogType";
             this.cmbLogType.Size = new System.Drawing.Size(159, 20);
             this.cmbLogType.TabIndex = 4;
@@ -135,7 +340,7 @@
             this.lvSystemLogs.FullRowSelect = true;
             this.lvSystemLogs.GridLines = true;
             this.lvSystemLogs.HideSelection = false;
-            this.lvSystemLogs.Location = new System.Drawing.Point(17, 83);
+            this.lvSystemLogs.Location = new System.Drawing.Point(20, 200);
             this.lvSystemLogs.Name = "lvSystemLogs";
             this.lvSystemLogs.Size = new System.Drawing.Size(404, 289);
             this.lvSystemLogs.TabIndex = 2;
@@ -170,7 +375,7 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(6, 58);
+            this.label1.Location = new System.Drawing.Point(25, 157);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(65, 12);
             this.label1.TabIndex = 3;
@@ -181,7 +386,7 @@
             this.picCCTV.BackColor = System.Drawing.Color.Black;
             this.picCCTV.Location = new System.Drawing.Point(22, 54);
             this.picCCTV.Name = "picCCTV";
-            this.picCCTV.Size = new System.Drawing.Size(417, 242);
+            this.picCCTV.Size = new System.Drawing.Size(417, 294);
             this.picCCTV.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
             this.picCCTV.TabIndex = 5;
             this.picCCTV.TabStop = false;
@@ -207,7 +412,7 @@
             // 
             // btnClose
             // 
-            this.btnClose.Location = new System.Drawing.Point(370, 368);
+            this.btnClose.Location = new System.Drawing.Point(383, 479);
             this.btnClose.Name = "btnClose";
             this.btnClose.Size = new System.Drawing.Size(75, 23);
             this.btnClose.TabIndex = 8;
@@ -217,7 +422,7 @@
             // 
             // btnDeleteRecord
             // 
-            this.btnDeleteRecord.Location = new System.Drawing.Point(269, 368);
+            this.btnDeleteRecord.Location = new System.Drawing.Point(282, 479);
             this.btnDeleteRecord.Name = "btnDeleteRecord";
             this.btnDeleteRecord.Size = new System.Drawing.Size(95, 23);
             this.btnDeleteRecord.TabIndex = 9;
@@ -245,9 +450,9 @@
             this.groupBox2.Controls.Add(this.picCCTV);
             this.groupBox2.Controls.Add(this.btnLiveNow);
             this.groupBox2.Controls.Add(this.btnTimeMove);
-            this.groupBox2.Location = new System.Drawing.Point(476, 23);
+            this.groupBox2.Location = new System.Drawing.Point(475, 23);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(445, 397);
+            this.groupBox2.Size = new System.Drawing.Size(461, 518);
             this.groupBox2.TabIndex = 11;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "실시간 보관함 CCTV 화면";
@@ -266,7 +471,7 @@
             // 
             this.lblCctvStatus.AutoSize = true;
             this.lblCctvStatus.ForeColor = System.Drawing.Color.Crimson;
-            this.lblCctvStatus.Location = new System.Drawing.Point(20, 339);
+            this.lblCctvStatus.Location = new System.Drawing.Point(20, 398);
             this.lblCctvStatus.Name = "lblCctvStatus";
             this.lblCctvStatus.Size = new System.Drawing.Size(38, 12);
             this.lblCctvStatus.TabIndex = 12;
@@ -275,7 +480,7 @@
             // lblCctvLocation
             // 
             this.lblCctvLocation.AutoSize = true;
-            this.lblCctvLocation.Location = new System.Drawing.Point(20, 311);
+            this.lblCctvLocation.Location = new System.Drawing.Point(20, 370);
             this.lblCctvLocation.Name = "lblCctvLocation";
             this.lblCctvLocation.Size = new System.Drawing.Size(38, 12);
             this.lblCctvLocation.TabIndex = 11;
@@ -283,7 +488,7 @@
             // 
             // btnAddBranch
             // 
-            this.btnAddBranch.Location = new System.Drawing.Point(29, 430);
+            this.btnAddBranch.Location = new System.Drawing.Point(477, 598);
             this.btnAddBranch.Name = "btnAddBranch";
             this.btnAddBranch.Size = new System.Drawing.Size(93, 23);
             this.btnAddBranch.TabIndex = 14;
@@ -291,11 +496,32 @@
             this.btnAddBranch.UseVisualStyleBackColor = true;
             this.btnAddBranch.Click += new System.EventHandler(this.btnAddBranch_Click);
             // 
+            // btnStats
+            // 
+            this.btnStats.Location = new System.Drawing.Point(477, 564);
+            this.btnStats.Name = "btnStats";
+            this.btnStats.Size = new System.Drawing.Size(75, 20);
+            this.btnStats.TabIndex = 17;
+            this.btnStats.Text = "통계 보기";
+            this.btnStats.UseVisualStyleBackColor = true;
+            this.btnStats.Click += new System.EventHandler(this.btnStats_Click);
+            // 
+            // btnOldest
+            // 
+            this.btnOldest.Location = new System.Drawing.Point(236, 57);
+            this.btnOldest.Name = "btnOldest";
+            this.btnOldest.Size = new System.Drawing.Size(81, 23);
+            this.btnOldest.TabIndex = 30;
+            this.btnOldest.Text = "오래된 순";
+            this.btnOldest.UseVisualStyleBackColor = true;
+            this.btnOldest.Click += new System.EventHandler(this.btnOldest_Click);
+            // 
             // ManagerForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(933, 465);
+            this.ClientSize = new System.Drawing.Size(944, 683);
+            this.Controls.Add(this.btnStats);
             this.Controls.Add(this.btnAddBranch);
             this.Controls.Add(this.groupBox2);
             this.Controls.Add(this.groupBox1);
@@ -304,6 +530,9 @@
             this.Load += new System.EventHandler(this.ManagerForm_Load);
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
+            this.groupBox4.ResumeLayout(false);
+            this.groupBox4.PerformLayout();
+            this.groupBox3.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.picCCTV)).EndInit();
             this.groupBox2.ResumeLayout(false);
             this.groupBox2.PerformLayout();
@@ -337,5 +566,25 @@
         private System.Windows.Forms.ComboBox cmbBranch;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Button btnAddBranch;
+        private System.Windows.Forms.GroupBox groupBox3;
+        private System.Windows.Forms.Button btnFilterRetrieve;
+        private System.Windows.Forms.Button btnFilterLogin;
+        private System.Windows.Forms.Button btnFilterStore;
+        private System.Windows.Forms.Button btnFilterAll;
+        private System.Windows.Forms.Button btnFilterError;
+        private System.Windows.Forms.Button btnStats;
+        private System.Windows.Forms.Button btnResolveError_Click;
+        private System.Windows.Forms.Label la;
+        private System.Windows.Forms.ComboBox cmbMonth;
+        private System.Windows.Forms.Label label6;
+        private System.Windows.Forms.ComboBox cmbHour;
+        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.ComboBox cmbDay;
+        private System.Windows.Forms.ComboBox cmbYear;
+        private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.Button btnDateReset;
+        private System.Windows.Forms.Button btnDateFilter;
+        private System.Windows.Forms.GroupBox groupBox4;
+        private System.Windows.Forms.Button btnOldest;
     }
 }
